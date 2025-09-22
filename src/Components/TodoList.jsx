@@ -2,21 +2,36 @@ import React, { useState } from 'react';
 import './TodoList.css';
 
 const TodoList = () => {
+  const [todos, setTodos] = useState([]);
+  const [headingInput, setHeadingInput] = useState('');
+  const [listInputs, setListInputs] = useState({});
 
-  const[todos, setTodos] = useState([]);
-  const[headingInput, setHeadingInput] = useState("");
-  const[listInputs, setListInputs] = useState({});
-  
   const handleAddTodo = () => {
-    if (headingInput.trim() !== ""){
-    setTodos([...todos, { heading: headingInput, list: [] }]);
-    setHeadingInput("");
-  }
-   };
-    const handleDeleteTodo = (indexToDelete) => {
+    if (headingInput.trim() !== '') {
+      setTodos([...todos, { heading: headingInput, list: [] }]);
+      setHeadingInput('');
+    }
+  };
+
+  const handleDeleteTodo = (indexToDelete) => {
     const updatedTodos = todos.filter((_, index) => index !== indexToDelete);
     setTodos(updatedTodos);
-};
+  };
+
+  const handleListInputChange = (todoIndex, value) => {
+    setListInputs({ ...listInputs, [todoIndex]: value });
+  };
+
+  const handleAddList = (todoIndex) => {
+    const newListItem = listInputs[todoIndex]?.trim();
+    if (!newListItem) return;
+
+    const updatedTodos = [...todos];
+    updatedTodos[todoIndex].list.push(newListItem);
+
+    setTodos(updatedTodos);
+    setListInputs({ ...listInputs, [todoIndex]: '' });
+  };
 
   return (
     <>
@@ -27,13 +42,17 @@ const TodoList = () => {
             type="text"
             className="heading-input"
             placeholder="Enter heading"
-            
+            value={headingInput}
+            onChange={(e) => setHeadingInput(e.target.value)}
           />
-          <button className="add-list-button">Add Heading</button>
+          <button className="add-list-button" onClick={handleAddTodo}>
+            Add Heading
+          </button>
         </div>
       </div>
+
       <div className="todo_main">
-         {todos.map((todo, index) => (
+        {todos.map((todo, index) => (
           <div key={index} className="todo-card">
             <div className="heading_todo">
               <h3>{todo.heading}</h3>
@@ -44,6 +63,32 @@ const TodoList = () => {
                 Delete Heading
               </button>
             </div>
+
+            <div className="add_list">
+              <input
+                type="text"
+                className="add-list-input"
+                placeholder="Add List Item"
+                value={listInputs[index] || ''}
+                onChange={(e) =>
+                  handleListInputChange(index, e.target.value)
+                }
+              />
+              <button
+                className="add-list-button"
+                onClick={() => handleAddList(index)}
+              >
+                Add List
+              </button>
+            </div>
+
+            <ul>
+              {todo.list.map((listItem, listIndex) => (
+                <li key={listIndex} className="todo_inside_list">
+                  <p>{listItem}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         ))}
       </div>
